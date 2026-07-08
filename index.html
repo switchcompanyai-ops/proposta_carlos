@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proposta Comercial — Carlos Eduardo · Backend &amp; Banco de Dados</title>
+<meta name="description" content="Proposta comercial para o desenvolvimento do backend e banco de dados do Sistema de Gestão e Gerenciamento de Obras." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500;125,600;125,700;125,800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --bg-primary:#060a14;
+  --bg-secondary:#0a0f1e;
+  --bg-card:rgba(255,255,255,0.03);
+  --accent-blue:#4a9eff;
+  --accent-blue-dark:#1a3a6a;
+  --accent-glow:#4a9eff40;
+  --accent-green:#3ecf8e;
+  --text-primary:#ffffff;
+  --text-secondary:rgba(255,255,255,0.6);
+  --text-muted:rgba(255,255,255,0.35);
+  --border-subtle:rgba(255,255,255,0.08);
+  --border-glow:rgba(74,158,255,0.3);
+  --gradient-hero:linear-gradient(135deg,#060a14 0%,#0d1b35 50%,#060a14 100%);
+  --ease:cubic-bezier(.23,1,.32,1);
+  --maxw:1200px;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  font-weight:400;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+::selection{background:var(--accent-blue);color:#fff}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg-primary)}
+::-webkit-scrollbar-thumb{background:var(--accent-blue-dark);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-blue)}
+
+/* ============================================================
+   TYPOGRAPHY HELPERS
+   ============================================================ */
+.display{font-family:'Syne',sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h1,h2,h3{font-family:'Syne',sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08}
+
+.gradient-text{
+  background:linear-gradient(120deg,#ffffff 0%,#a9d2ff 40%,var(--accent-blue) 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+
+.eyebrow{
+  display:inline-block;
+  font-size:.72rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:3px;
+  color:var(--accent-blue);
+  margin-bottom:1.1rem;
+}
+
+.pill-tag{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.4rem .9rem;
+  font-size:.78rem;font-weight:500;letter-spacing:.3px;
+  color:var(--accent-blue);
+  background:rgba(74,158,255,0.08);
+  border:1px solid var(--border-glow);
+  border-radius:100px;
+  white-space:nowrap;
+  transition:all .4s var(--ease);
+}
+.pill-tag:hover{background:rgba(74,158,255,0.16);transform:translateY(-2px)}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.section{
+  position:relative;
+  padding:clamp(5rem,11vw,9rem) 1.5rem;
+  overflow:hidden;
+}
+.container{max-width:var(--maxw);margin:0 auto;position:relative;z-index:2}
+.section-head{max-width:760px;margin-bottom:clamp(3rem,6vw,4.5rem)}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.section-title{font-size:clamp(2rem,4.6vw,3.4rem);margin-bottom:1.2rem}
+.section-sub{color:var(--text-secondary);font-weight:300;font-size:clamp(1rem,1.6vw,1.15rem);max-width:640px}
+.section-head.center .section-sub{margin-left:auto;margin-right:auto}
+
+/* ============================================================
+   GLOW ORBS
+   ============================================================ */
+.orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(128px);
+  opacity:.5;
+  pointer-events:none;
+  z-index:0;
+}
+.orb-blue{background:radial-gradient(circle,#4a9eff 0%,transparent 70%)}
+.orb-deep{background:radial-gradient(circle,#1a3a6a 0%,transparent 70%)}
+.orb-green{background:radial-gradient(circle,#3ecf8e 0%,transparent 70%)}
+
+/* ============================================================
+   GLASS CARD
+   ============================================================ */
+.glass-card{
+  position:relative;
+  background:var(--bg-card);
+  border:1px solid var(--border-subtle);
+  border-radius:20px;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  transition:transform .6s var(--ease),border-color .6s var(--ease),box-shadow .6s var(--ease),background .6s var(--ease);
+  overflow:hidden;
+}
+.glass-card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(140deg,rgba(74,158,255,0.06),transparent 40%);
+  opacity:0;transition:opacity .6s var(--ease);pointer-events:none;
+}
+.glass-card:hover{
+  transform:translateY(-6px);
+  border-color:var(--border-glow);
+  box-shadow:0 30px 60px rgba(0,0,0,0.5),0 0 60px var(--accent-glow);
+  background:rgba(255,255,255,0.045);
+}
+.glass-card:hover::before{opacity:1}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-primary{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:16px 34px;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:.98rem;
+  color:#fff;
+  background:linear-gradient(120deg,var(--accent-blue) 0%,#2d6fd6 100%);
+  border:none;border-radius:100px;
+  cursor:pointer;
+  box-shadow:0 10px 30px rgba(74,158,255,0.28);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 50px rgba(74,158,255,0.5)}
+.btn-primary .arrow{transition:transform .5s var(--ease)}
+.btn-primary:hover .arrow{transform:translateX(5px)}
+
+/* ============================================================
+   REVEAL (GSAP-driven; fallback below)
+   ============================================================ */
+[data-reveal]{opacity:0;transform:translateY(40px);will-change:transform,opacity}
+.no-gsap [data-reveal]{opacity:1;transform:none}
+
+/* ============================================================
+   1. HERO
+   ============================================================ */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--gradient-hero);
+  padding-top:clamp(4rem,9vh,7rem);padding-bottom:clamp(7rem,16vh,11rem);
+}
+#hero-canvas{position:absolute;inset:0;z-index:1;opacity:.65}
+.hero-inner{position:relative;z-index:3;text-align:center;width:100%;max-width:920px;margin:0 auto}
+
+/* animated excavator scene (hero emblem) */
+.scene-stage{
+  position:relative;
+  width:min(460px,90vw);
+  margin:0 auto 1.6rem;
+}
+.scene-stage::after{ /* soft glow halo */
+  content:"";position:absolute;inset:-40% -6% -10%;
+  background:radial-gradient(ellipse at 52% 55%,rgba(74,158,255,0.22) 0%,transparent 66%);
+  filter:blur(18px);z-index:0;pointer-events:none;
+}
+.scene-svg{position:relative;z-index:1;width:100%;height:auto;display:block;overflow:visible}
+.scene-svg .st{fill:none;stroke:var(--accent-blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scene-svg .st3{fill:none;stroke:var(--accent-blue);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.scene-svg .body-blue{fill:rgba(74,158,255,0.10);stroke:var(--accent-blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scene-svg .win{fill:rgba(74,158,255,0.28);stroke:var(--accent-blue);stroke-width:1.6}
+.scene-svg .db-fill{fill:rgba(62,207,142,0.14)}
+.scene-svg .db-line{fill:none;stroke:var(--accent-green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scene-svg .db-band{fill:none;stroke:var(--accent-green);stroke-width:1.4;opacity:.45}
+.scene-svg .mouth{fill:rgba(6,10,20,0.55);stroke:var(--accent-green);stroke-width:2.2}
+.scene-svg .dirt{fill:#e0a35a}
+.scene-svg .hat{fill:#f4c04e;stroke:#b9791f;stroke-width:1.1;stroke-linejoin:round}
+.scene-svg .flash{fill:var(--accent-green)}
+.scene-svg .glow-blue{filter:drop-shadow(0 0 3px rgba(74,158,255,0.5))}
+.scene-svg .glow-green{filter:drop-shadow(0 0 6px rgba(62,207,142,0.5))}
+.hero-title{
+  font-family:'Archivo',sans-serif;font-weight:700;
+  font-stretch:125%;font-variation-settings:'wdth' 125;
+  font-size:clamp(2.4rem,6.2vw,4.9rem);margin-bottom:1.4rem;
+  letter-spacing:.015em;line-height:1.1;text-align:center;
+}
+
+/* animated gradient sweep */
+.gradient-sweep{
+  background:linear-gradient(110deg,#ffffff 0%,#cfe4ff 22%,#4a9eff 42%,#2d6fd6 52%,#4a9eff 62%,#cfe4ff 80%,#ffffff 100%);
+  background-size:220% auto;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:gradientSweep 5.5s linear infinite;
+}
+@keyframes gradientSweep{to{background-position:220% center}}
+.hero-sub{
+  font-family:'Montserrat',sans-serif;
+  font-size:clamp(1.05rem,2.2vw,1.45rem);
+  font-weight:400;color:var(--text-secondary);
+  margin-bottom:1rem;letter-spacing:.3px;
+}
+.hero-sub strong{font-family:'Montserrat',sans-serif;font-weight:600!important}
+.hero-wave{position:absolute;left:0;right:0;bottom:-2px;z-index:2;line-height:0;pointer-events:none}
+.hero-wave svg{width:100%;height:clamp(60px,7vw,110px);display:block}
+
+/* scroll cue */
+.scroll-cue{
+  position:absolute;left:50%;bottom:clamp(7rem,14vh,10.5rem);transform:translateX(-50%);
+  z-index:4;display:flex;flex-direction:column;align-items:center;gap:.6rem;
+  color:var(--text-muted);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;
+}
+.scroll-cue .mouse{
+  width:24px;height:38px;border:1.5px solid var(--border-glow);border-radius:14px;
+  position:relative;
+}
+.scroll-cue .mouse::after{
+  content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);
+  width:4px;height:7px;border-radius:4px;background:var(--accent-blue);
+  animation:scrollDot 1.8s var(--ease) infinite;
+}
+@keyframes scrollDot{0%{opacity:0;top:7px}40%{opacity:1}80%{opacity:0;top:18px}100%{opacity:0}}
+
+/* ============================================================
+   CONTEXT
+   ============================================================ */
+#context{background:var(--bg-primary)}
+.context-copy{max-width:840px}
+.context-copy p{
+  color:var(--text-secondary);font-weight:300;
+  font-size:clamp(1rem,1.6vw,1.14rem);line-height:1.9;
+  margin-bottom:1.5rem;
+}
+.context-copy p:last-child{margin-bottom:0}
+.context-copy p strong{color:var(--text-primary);font-weight:500}
+
+/* ============================================================
+   2. SCOPE / MODULES
+   ============================================================ */
+#scope{background:var(--bg-secondary)}
+.modules-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;
+}
+.scope-category{
+  grid-column:1/-1;
+  display:flex;align-items:center;gap:1rem;
+  margin:2.6rem 0 .2rem;
+}
+.scope-category:first-child{margin-top:0}
+.scope-category .cat-emoji{font-size:1.4rem;line-height:1}
+.scope-category h3{font-size:clamp(1.15rem,2.2vw,1.5rem);white-space:nowrap}
+.scope-category .cat-line{flex:1;height:1px;background:linear-gradient(to right,var(--border-glow),transparent)}
+.module-card{padding:2.2rem 2rem}
+.module-icon{
+  width:54px;height:54px;margin-bottom:1.5rem;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:14px;
+  background:rgba(74,158,255,0.08);
+  border:1px solid var(--border-glow);
+}
+.module-icon svg{width:28px;height:28px;display:block}
+.draw path,.draw circle,.draw rect,.draw line,.draw polyline,.draw polygon,.draw ellipse{
+  stroke:var(--accent-blue);stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+  pathLength:1;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  animation:drawStroke 4s var(--ease) infinite;
+}
+@keyframes drawStroke{
+  0%{stroke-dashoffset:1}
+  35%{stroke-dashoffset:0}
+  70%{stroke-dashoffset:0}
+  100%{stroke-dashoffset:-1}
+}
+.module-num{
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;
+  color:var(--text-muted);margin-bottom:.5rem;display:block;
+}
+.module-card h3{font-size:1.18rem;margin-bottom:.8rem}
+.module-card p{font-size:.92rem;color:var(--text-secondary);font-weight:300;line-height:1.65}
+
+.tech-divider{
+  margin-top:3.5rem;padding-top:2.5rem;
+  border-top:1px solid var(--border-subtle);
+  display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;align-items:center;
+}
+.tech-divider .tech-label{
+  width:100%;text-align:center;margin-bottom:.6rem;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:3px;color:var(--text-muted);
+}
+
+/* ============================================================
+   3. INCLUDED LIST
+   ============================================================ */
+.included-list{max-width:880px;margin:0 auto}
+.included-item{
+  display:grid;grid-template-columns:64px 1fr;gap:1.8rem;align-items:start;
+  padding:2.4rem 0;
+  border-bottom:1px solid var(--border-subtle);
+}
+.included-item:last-child{border-bottom:none}
+.included-icon{
+  width:56px;height:56px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(74,158,255,0.08);border:1px solid var(--border-glow);
+}
+.included-icon svg{width:28px;height:28px}
+.included-item h3{font-size:1.3rem;margin-bottom:.6rem}
+.included-item p{color:var(--text-secondary);font-weight:300;font-size:1rem;max-width:620px}
+
+/* ============================================================
+   4. DATABASE / SECURITY (SUPABASE)
+   ============================================================ */
+#security{
+  background:radial-gradient(ellipse at 20% 40%,rgba(62,207,142,0.1),transparent 55%),var(--bg-primary);
+}
+.security-grid{
+  display:grid;grid-template-columns:0.9fr 1.1fr;gap:clamp(2.5rem,6vw,5rem);
+  align-items:center;
+}
+#security .section-title{font-size:clamp(1.9rem,4vw,3rem);margin-bottom:1.6rem}
+.supabase-stage{
+  position:relative;width:min(420px,84vw);aspect-ratio:1;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;
+}
+.supabase-logo{position:relative;z-index:3;width:190px;height:190px;filter:drop-shadow(0 0 44px rgba(62,207,142,0.55))}
+.supabase-logo svg{width:100%;height:100%;display:block}
+.orbit-ring{position:absolute;inset:0;z-index:2;animation:spinSlow 14s linear infinite}
+.orbit-ring svg{width:100%;height:100%;display:block;overflow:visible}
+.orbit-ring circle{
+  fill:none;stroke:var(--accent-green);stroke-width:2;
+  stroke-dasharray:90 660;
+  filter:drop-shadow(0 0 6px rgba(62,207,142,0.8));
+}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.orbit-ring.ring2{animation-duration:9s;animation-direction:reverse}
+.orbit-ring.ring2 circle{stroke:var(--accent-blue);stroke-dasharray:50 760;opacity:.6;filter:drop-shadow(0 0 6px rgba(74,158,255,0.7))}
+
+.bolt{position:absolute;z-index:1;color:var(--accent-green);opacity:0}
+.bolt svg{width:22px;height:22px;display:block;filter:drop-shadow(0 0 6px rgba(62,207,142,0.9))}
+.bolt b1{}
+@keyframes boltFlash{0%,100%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.15)}25%{opacity:.2;transform:scale(.9)}}
+.bolt-1{top:6%;left:14%;animation:boltFlash 3.2s var(--ease) infinite}
+.bolt-2{top:12%;right:10%;animation:boltFlash 3.2s var(--ease) .6s infinite}
+.bolt-3{bottom:14%;left:6%;animation:boltFlash 3.2s var(--ease) 1.2s infinite}
+.bolt-4{bottom:8%;right:16%;animation:boltFlash 3.2s var(--ease) 1.8s infinite}
+.bolt-5{top:46%;right:-2%;animation:boltFlash 3.2s var(--ease) 2.4s infinite}
+
+.security-copy{max-width:600px}
+.security-copy p{
+  color:var(--text-secondary);font-weight:300;font-size:1.06rem;line-height:1.85;
+  margin-bottom:1.6rem;
+}
+.security-copy p strong{color:var(--accent-green);font-weight:500}
+.sec-pills{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem}
+.pill-green{color:var(--accent-green);background:rgba(62,207,142,0.08);border-color:rgba(62,207,142,0.3)}
+.pill-green:hover{background:rgba(62,207,142,0.16)}
+
+/* ============================================================
+   5. WHO BUILDS
+   ============================================================ */
+#dev{background:var(--bg-secondary)}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.dev-name{font-size:clamp(2.4rem,5vw,3.4rem);margin-bottom:1.8rem}
+.dev-text p{color:var(--text-secondary);font-weight:300;margin-bottom:1.3rem;font-size:1.02rem;line-height:1.75}
+.dev-projects{list-style:none;margin-top:1.6rem;display:flex;flex-direction:column;gap:1.1rem}
+.dev-projects li{
+  display:grid;grid-template-columns:24px 1fr;gap:.9rem;align-items:start;
+  color:var(--text-secondary);font-weight:300;font-size:.98rem;line-height:1.6;
+}
+.dev-projects li .star{color:var(--accent-blue);font-size:1rem;line-height:1.5}
+.dev-more{margin-top:1.6rem;color:var(--accent-blue);font-weight:500;font-style:italic}
+/* dev stack — logo tiles */
+.stack-panel{padding:1.8rem;display:flex;flex-direction:column;justify-content:center;gap:1.4rem}
+.stack-eyebrow{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:3px;color:var(--text-muted);text-align:center}
+.stack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.stack-tile{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;
+  padding:1.7rem 1rem;border-radius:16px;
+  background:rgba(255,255,255,0.025);
+  border:1px solid var(--border-subtle);
+  transition:transform .45s var(--ease),border-color .45s var(--ease),box-shadow .45s var(--ease),background .45s var(--ease);
+}
+.stack-tile:hover{transform:translateY(-4px);border-color:var(--border-glow);background:rgba(255,255,255,0.05);box-shadow:0 18px 40px -18px rgba(74,158,255,0.35)}
+.stack-tile.wide{grid-column:1/-1;flex-direction:row;gap:1.1rem;padding:1.4rem}
+.stack-badge{
+  width:54px;height:54px;border-radius:15px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);
+  transition:transform .45s var(--ease);
+}
+.stack-tile:hover .stack-badge{transform:scale(1.08) rotate(-3deg)}
+.stack-badge svg{width:30px;height:30px;display:block}
+.stack-name{font-family:'Syne',sans-serif;font-weight:600;font-size:.95rem;color:var(--text-secondary)}
+
+/* ============================================================
+   6. INVESTMENT
+   ============================================================ */
+#invest{background:var(--bg-primary)}
+.invest-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem;max-width:920px;margin:0 auto}
+.invest-card{padding:3rem 2.6rem;text-align:center}
+.invest-card .eyebrow{margin-bottom:1.4rem}
+.invest-val{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(2.8rem,6vw,4.2rem);line-height:1;margin-bottom:1.4rem;
+}
+.invest-val + .invest-unit{margin-top:-.7rem}
+.invest-unit{
+  display:block;font-family:'Syne',sans-serif;font-weight:700;
+  font-size:1rem;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--text-secondary);margin-bottom:1.4rem;
+}
+.invest-card p{color:var(--text-secondary);font-weight:300;font-size:.98rem;max-width:320px;margin:0 auto}
+.delivery-pill{
+  margin:2.6rem auto 0;max-width:560px;
+  display:flex;align-items:center;justify-content:center;gap:.8rem;
+  padding:1.1rem 2rem;
+  border:1px solid var(--border-subtle);border-radius:100px;
+  background:var(--bg-card);
+  color:var(--text-secondary);font-weight:400;font-size:.98rem;text-align:center;
+}
+.delivery-pill svg{width:22px;height:22px;color:var(--accent-blue);flex-shrink:0}
+.delivery-pill strong{color:var(--text-primary);font-weight:600}
+/* tools / stack */
+.tools-block{max-width:1000px;margin:4.8rem auto 0}
+.tools-head{text-align:center;margin-bottom:2.6rem}
+.tools-head .eyebrow{margin-bottom:.7rem}
+.tools-title{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.15}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.tool-card{display:flex;gap:1.3rem;padding:1.6rem 1.7rem;align-items:flex-start;transition:transform .45s cubic-bezier(.23,1,.32,1),border-color .45s,box-shadow .45s}
+.tool-card:hover{transform:translateY(-5px);border-color:var(--border-glow);box-shadow:0 20px 50px -20px rgba(74,158,255,0.25)}
+.tool-logo{width:56px;height:56px;border-radius:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:1px solid var(--border-subtle);transition:transform .45s cubic-bezier(.23,1,.32,1)}
+.tool-card:hover .tool-logo{transform:scale(1.08) rotate(-3deg)}
+.tool-logo svg{width:32px;height:32px}
+.tool-body{flex:1;min-width:0}
+.tool-row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.55rem}
+.tool-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1.08rem;color:var(--text-primary)}
+.tool-badge{font-size:.66rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .65rem;border-radius:100px;white-space:nowrap}
+.badge-free{color:var(--accent-green);background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3)}
+.badge-paid{color:var(--accent-blue);background:rgba(74,158,255,0.12);border:1px solid rgba(74,158,255,0.35)}
+.tool-desc{color:var(--text-secondary);font-weight:300;font-size:.9rem;line-height:1.55}
+
+/* ============================================================
+   7. NEXT STEPS — TIMELINE
+   ============================================================ */
+#steps{background:var(--bg-secondary)}
+.timeline{max-width:760px;margin:0 auto;position:relative;padding-left:0}
+.tl-item{
+  position:relative;
+  display:grid;grid-template-columns:72px 1fr;gap:1.8rem;
+  padding-bottom:3.5rem;
+}
+.tl-item:last-child{padding-bottom:0}
+.tl-line{
+  position:absolute;left:35px;top:62px;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--accent-blue),rgba(74,158,255,0.05));
+}
+.tl-item:last-child .tl-line{display:none}
+.tl-num{
+  width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;
+  color:var(--accent-blue);
+  background:rgba(74,158,255,0.06);
+  border:1px solid var(--border-glow);
+  box-shadow:0 0 30px rgba(74,158,255,0.18);
+  position:relative;z-index:2;
+}
+.tl-body{padding-top:.7rem}
+.tl-body h3{font-size:1.5rem;margin-bottom:.8rem}
+.tl-body p{color:var(--text-secondary);font-weight:300;font-size:1.02rem;line-height:1.75}
+
+/* ============================================================
+   8. COMMITMENT / CTA
+   ============================================================ */
+#commit{
+  background:radial-gradient(ellipse at 50% 0%,rgba(74,158,255,0.1),transparent 55%),var(--bg-primary);
+  text-align:center;
+}
+#commit .section-title{max-width:820px;margin:0 auto 3rem}
+.commit-copy{max-width:720px;margin:0 auto 3.5rem}
+.commit-copy p{
+  font-weight:300;font-size:1.1rem;line-height:1.9;
+  color:var(--text-secondary);margin-bottom:1.6rem;
+}
+.commit-copy p:last-child{
+  color:var(--text-primary);font-weight:500;font-style:italic;
+  font-size:1.18rem;
+}
+.btn-cta{padding:22px 56px;font-size:1.1rem}
+
+/* footer */
+.footer{
+  text-align:center;padding:3rem 1.5rem;
+  border-top:1px solid var(--border-subtle);
+  color:var(--text-muted);font-size:.82rem;font-weight:300;
+  background:var(--bg-primary);
+}
+.footer strong{color:var(--text-secondary);font-weight:500}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  .dev-grid{grid-template-columns:1fr;gap:2.5rem}
+  .invest-grid{grid-template-columns:1fr}
+  .tools-grid{grid-template-columns:1fr}
+  .security-grid{grid-template-columns:1fr;gap:2.5rem;text-align:center}
+  .security-grid .security-copy{max-width:600px;margin:0 auto}
+  .sec-pills{justify-content:center}
+  .modules-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .orb{display:none !important}
+  .glass-card,.delivery-pill,.supabase-stage *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .included-item{grid-template-columns:1fr;gap:1rem}
+  .tl-item{grid-template-columns:56px 1fr;gap:1.2rem}
+  .tl-num{width:56px;height:56px;font-size:1.3rem}
+  .tl-line{left:27px;top:50px}
+  .scope-category h3{white-space:normal}
+}
+@media(max-width:520px){
+  .modules-grid{grid-template-columns:1fr}
+}
+
+/* reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  [data-reveal]{opacity:1 !important;transform:none !important}
+}
+
+/* ============================================================
+   PRINT / PDF
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:0}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  html,body{background:#060a14 !important}
+  body.no-gsap [data-reveal],[data-reveal]{opacity:1 !important;transform:none !important}
+  .scroll-cue,.hero-wave{display:none !important}
+  /* background-clip:text quebra na impressão → usar cor sólida */
+  .gradient-text,.gradient-sweep{
+    background:none !important;
+    -webkit-background-clip:border-box !important;background-clip:border-box !important;
+    -webkit-text-fill-color:#a9d2ff !important;color:#a9d2ff !important;
+  }
+  #hero{min-height:auto !important;padding:3.4rem 1.5rem !important}
+  .section{padding:3rem 1.5rem !important}
+  .scene-stage{width:min(360px,68%) !important;margin-bottom:1.2rem !important}
+  .glass-card,.module-card,.tool-card,.stack-tile,.invest-card,.included-item,.tl-item,.security-grid,.dev-grid,.tools-block{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,.section-head{break-after:avoid}
+}
+</style>
+</head>
+<body class="no-gsap">
+
+<!-- ============================================================
+     1 · HERO
+     ============================================================ -->
+<header class="section" id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="orb orb-blue" style="width:520px;height:520px;top:-160px;left:-140px"></div>
+  <div class="orb orb-deep" style="width:600px;height:600px;bottom:-220px;right:-160px"></div>
+
+  <div class="hero-inner">
+    <div class="scene-stage" data-reveal aria-hidden="true">
+      <svg class="scene-svg" viewBox="0 100 340 96" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="steelBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7dbbff"/><stop offset=".5" stop-color="#3f86e6"/><stop offset="1" stop-color="#21518d"/>
+          </linearGradient>
+          <linearGradient id="boomGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6fb0f5"/><stop offset="1" stop-color="#2b63bc"/>
+          </linearGradient>
+          <linearGradient id="trackGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#28456a"/><stop offset="1" stop-color="#0d1830"/>
+          </linearGradient>
+          <linearGradient id="bucketGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9db0ca"/><stop offset="1" stop-color="#374a6b"/>
+          </linearGradient>
+          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#bfe0ff" stop-opacity="0.85"/><stop offset="1" stop-color="#2f6fb0" stop-opacity="0.55"/>
+          </linearGradient>
+          <linearGradient id="dbBodyGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#155f3f" stop-opacity="0.6"/><stop offset=".5" stop-color="#43d497" stop-opacity="0.55"/><stop offset="1" stop-color="#124d34" stop-opacity="0.6"/>
+          </linearGradient>
+          <linearGradient id="dbLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#74f0bb"/><stop offset="1" stop-color="#249968"/>
+          </linearGradient>
+          <linearGradient id="dirtGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0bd82"/><stop offset="1" stop-color="#b3712d"/>
+          </linearGradient>
+          <linearGradient id="vestGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7a83e"/><stop offset="1" stop-color="#de6f22"/>
+          </linearGradient>
+          <linearGradient id="hatGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f6c651"/><stop offset="1" stop-color="#d99a26"/>
+          </linearGradient>
+          <clipPath id="dbClip"><path d="M226 118 V171 a22 7 0 0 0 44 0 V118 Z"/></clipPath>
+          <clipPath id="beltClip"><rect x="99" y="158" width="102" height="26" rx="13"/></clipPath>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+        </defs>
+
+        <!-- ground shadows + line -->
+        <ellipse cx="150" cy="184" rx="98" ry="5" fill="#000" opacity="0.30" filter="url(#soft)"/>
+        <ellipse cx="248" cy="181" rx="26" ry="4" fill="#000" opacity="0.28" filter="url(#soft)"/>
+        <ellipse cx="55" cy="183" rx="12" ry="2.6" fill="#000" opacity="0.25" filter="url(#soft)"/>
+        <line x1="14" y1="182" x2="326" y2="182" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- DATABASE (destino / armazenamento) — cilindro de vidro com líquido -->
+        <g class="glow-green">
+          <path fill="url(#dbBodyGrad)" d="M226 118 V171 a22 7 0 0 0 44 0 V118 Z"/>
+          <g clip-path="url(#dbClip)">
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0 1;0 1;0 1;0 -2;0 0;0 1" keyTimes="0;0.5;0.56;0.62;0.8;1" dur="4.5s" repeatCount="indefinite"/>
+              <rect x="223" y="150" width="50" height="32" fill="url(#dbLiquidGrad)"/>
+              <ellipse cx="248" cy="150" rx="22" ry="5" fill="#6fe9ac"/>
+            </g>
+          </g>
+          <path d="M233 121 q-5 25 2 49" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="3" stroke-linecap="round"/>
+          <path fill="none" stroke="#3ecf8e" stroke-width="2" d="M226 118 V171 a22 7 0 0 0 44 0 V118"/>
+          <path fill="none" stroke="#3ecf8e" stroke-width="1.3" opacity="0.45" d="M226 140 a22 7 0 0 0 44 0"/>
+          <path fill="none" stroke="#3ecf8e" stroke-width="1.3" opacity="0.45" d="M226 157 a22 7 0 0 0 44 0"/>
+          <ellipse cx="248" cy="118" rx="22" ry="7" fill="#07130d"/>
+          <ellipse cx="248" cy="118" rx="22" ry="7" fill="none" stroke="#66e6a6" stroke-width="2"/>
+          <ellipse cx="248" cy="117" rx="16" ry="4" fill="none" stroke="#3ecf8e" stroke-width="1" opacity="0.5"/>
+        </g>
+
+        <!-- pit / terra retirada (fonte) -->
+        <g>
+          <path fill="url(#dirtGrad)" stroke="#9c6530" stroke-width="1" d="M199 182 q5 -10 12 -10 q7 0 13 10 Z"/>
+          <circle cx="206" cy="178" r="1.6" fill="#c98a4b"/><circle cx="216" cy="179" r="1.4" fill="#b97b3c"/>
+        </g>
+
+        <!-- dust puff quando a caçamba cava -->
+        <g fill="#cdbb98">
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 2;0 2;0 -4;0 -9;0 -9" keyTimes="0;0.08;0.16;0.28;1" dur="4.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0;0.6;0;0" keyTimes="0;0.08;0.15;0.28;1" dur="4.5s" repeatCount="indefinite"/>
+            <circle cx="210" cy="176" r="2.4"/><circle cx="216" cy="174" r="2"/><circle cx="205" cy="175" r="1.7"/>
+          </g>
+        </g>
+
+        <!-- EXCAVATOR -->
+        <g class="glow-blue">
+          <!-- tracks (esteira) -->
+          <g>
+            <rect x="99" y="158" width="102" height="26" rx="13" fill="url(#trackGrad)" stroke="#12213a" stroke-width="1.5"/>
+            <g clip-path="url(#beltClip)">
+              <g fill="rgba(150,185,240,0.35)">
+                <animateTransform attributeName="transform" type="translate" values="0 0;-8 0" dur="1.1s" repeatCount="indefinite"/>
+                <rect x="96" y="180" width="2.4" height="4" rx="1"/><rect x="104" y="180" width="2.4" height="4" rx="1"/><rect x="112" y="180" width="2.4" height="4" rx="1"/><rect x="120" y="180" width="2.4" height="4" rx="1"/><rect x="128" y="180" width="2.4" height="4" rx="1"/><rect x="136" y="180" width="2.4" height="4" rx="1"/><rect x="144" y="180" width="2.4" height="4" rx="1"/><rect x="152" y="180" width="2.4" height="4" rx="1"/><rect x="160" y="180" width="2.4" height="4" rx="1"/><rect x="168" y="180" width="2.4" height="4" rx="1"/><rect x="176" y="180" width="2.4" height="4" rx="1"/><rect x="184" y="180" width="2.4" height="4" rx="1"/><rect x="192" y="180" width="2.4" height="4" rx="1"/><rect x="200" y="180" width="2.4" height="4" rx="1"/><rect x="208" y="180" width="2.4" height="4" rx="1"/><rect x="216" y="180" width="2.4" height="4" rx="1"/>
+              </g>
+            </g>
+            <rect x="103" y="162" width="94" height="18" rx="9" fill="none" stroke="rgba(120,170,240,0.25)" stroke-width="1"/>
+            <circle cx="116" cy="171" r="8.5" fill="#152744" stroke="#4a9eff" stroke-width="1.6"/><circle cx="116" cy="171" r="3" fill="#4a9eff"/>
+            <circle cx="184" cy="171" r="8.5" fill="#152744" stroke="#4a9eff" stroke-width="1.6"/><circle cx="184" cy="171" r="3" fill="#4a9eff"/>
+            <circle cx="134" cy="176" r="4" fill="#22385a"/><circle cx="150" cy="176" r="4" fill="#22385a"/><circle cx="166" cy="176" r="4" fill="#22385a"/>
+          </g>
+
+          <!-- counterweight -->
+          <rect x="101" y="132" width="20" height="26" rx="4" fill="url(#steelBody)" stroke="#1d3b66" stroke-width="1.2"/>
+          <!-- cab / house -->
+          <path fill="url(#steelBody)" stroke="#1d3b66" stroke-width="1.4" d="M116 158 V128 a7 7 0 0 1 7 -7 H170 q6 0 9 6 l3 6 V158 Z"/>
+          <path d="M121 122 H167" stroke="rgba(200,225,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="140" y1="123" x2="140" y2="156" stroke="rgba(15,32,60,0.45)" stroke-width="1"/>
+          <!-- window -->
+          <path fill="url(#glassGrad)" stroke="#bfe0ff" stroke-width="1.1" d="M150 126 H169 q4 0 6 5 l2 6 V146 H150 Z"/>
+          <line x1="153" y1="129" x2="173" y2="143" stroke="rgba(255,255,255,0.45)" stroke-width="1.3"/>
+          <!-- exhaust stack -->
+          <rect x="123" y="113" width="5" height="9" rx="2" fill="#20395e" stroke="#4a9eff" stroke-width="1"/>
+          <circle cx="125.5" cy="112" r="1.6" fill="rgba(190,210,235,0.55)"><animate attributeName="cy" values="112;103" dur="1.8s" repeatCount="indefinite"/><animate attributeName="r" values="1.4;3.6" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.55;0" dur="1.8s" repeatCount="indefinite"/></circle>
+          <circle cx="125.5" cy="112" r="1.6" fill="rgba(190,210,235,0.5)"><animate attributeName="cy" values="112;103" dur="1.8s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="r" values="1.4;3.6" dur="1.8s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.8s" begin="0.6s" repeatCount="indefinite"/></circle>
+          <circle cx="125.5" cy="112" r="1.6" fill="rgba(190,210,235,0.5)"><animate attributeName="cy" values="112;103" dur="1.8s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="r" values="1.4;3.6" dur="1.8s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.8s" begin="1.2s" repeatCount="indefinite"/></circle>
+          <!-- shoulder pivot -->
+          <circle cx="176" cy="126" r="4.5" fill="#152744" stroke="#4a9eff" stroke-width="1.6"/><circle cx="176" cy="126" r="1.6" fill="#7dbbff"/>
+
+          <!-- ARM (rotates: dig -> swing -> dump) -->
+          <g>
+            <animateTransform attributeName="transform" attributeType="XML" type="rotate"
+              values="0 176 126;0 176 126;-60 176 126;-60 176 126;0 176 126;0 176 126"
+              keyTimes="0;0.14;0.44;0.56;0.86;1"
+              calcMode="spline"
+              keySplines="0.45 0 0.25 1;0.45 0 0.25 1;0.45 0 0.25 1;0.45 0 0.25 1;0.45 0 0.25 1"
+              dur="4.5s" repeatCount="indefinite"/>
+            <polyline points="176,126 208,150 221,173" fill="none" stroke="#15294a" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="176,126 208,150 221,173" fill="none" stroke="url(#boomGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="175,124 207,148 220,171" fill="none" stroke="rgba(200,225,255,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="182" y1="132" x2="205" y2="147" stroke="#20395e" stroke-width="4" stroke-linecap="round"/>
+            <line x1="184" y1="133" x2="201" y2="144" stroke="#8fb6e6" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="208" cy="150" r="3.2" fill="#152744" stroke="#4a9eff" stroke-width="1.2"/>
+
+            <!-- BUCKET (curls to scoop / dump) -->
+            <g>
+              <animateTransform attributeName="transform" attributeType="XML" type="rotate"
+                values="0 222 172;35 222 172;35 222 172;-12 222 172;0 222 172;0 222 172"
+                keyTimes="0;0.14;0.44;0.56;0.86;1"
+                calcMode="spline"
+                keySplines="0.45 0 0.25 1;0.45 0 0.25 1;0.45 0 0.25 1;0.45 0 0.25 1;0.45 0 0.25 1"
+                dur="4.5s" repeatCount="indefinite"/>
+              <path fill="url(#bucketGrad)" stroke="#15294a" stroke-width="1.3" d="M212 168 L212 179 Q212 188 221 189 Q231 188 231 178 L231 168 Z"/>
+              <path fill="#d6e0ee" d="M214.5 188 l1.2 3 l1.3 -3 z M218.5 188.4 l1.2 3 l1.3 -3 z M222.5 188.4 l1.2 3 l1.3 -3 z M226.5 188 l1.2 3 l1.3 -3 z"/>
+              <g fill="url(#dirtGrad)">
+                <animate attributeName="opacity" values="0;1;1;0;0;0" keyTimes="0;0.14;0.44;0.56;0.86;1" dur="4.5s" repeatCount="indefinite"/>
+                <circle cx="219" cy="182" r="2.4"/><circle cx="223" cy="183" r="2.1"/><circle cx="226" cy="181" r="1.9"/><circle cx="221" cy="180" r="1.6"/>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- landing flash + ripple on the database -->
+        <ellipse class="flash" cx="248" cy="118" rx="21" ry="6" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.55;0.6;0.72;1" dur="4.5s" repeatCount="indefinite"/>
+        </ellipse>
+        <ellipse cx="248" cy="118" rx="4" ry="1.2" fill="none" stroke="#7ff0b8" stroke-width="1.6" opacity="0">
+          <animate attributeName="rx" values="4;4;22;24;4" keyTimes="0;0.56;0.72;0.9;1" dur="4.5s" repeatCount="indefinite"/>
+          <animate attributeName="ry" values="1.2;1.2;6;6.5;1.2" keyTimes="0;0.56;0.72;0.9;1" dur="4.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.56;0.62;0.78;1" dur="4.5s" repeatCount="indefinite"/>
+        </ellipse>
+
+        <!-- falling dirt into the database -->
+        <g class="dirt">
+          <animateTransform attributeName="transform" type="translate" values="0 -2;0 -2;0 6;0 30;0 30" keyTimes="0;0.5;0.56;0.66;1" dur="4.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0;1;0.9;0" keyTimes="0;0.5;0.56;0.66;1" dur="4.5s" repeatCount="indefinite"/>
+          <circle cx="246" cy="118" r="2.4"/><circle cx="250" cy="116" r="2"/><circle cx="248" cy="121" r="2.2"/><circle cx="245" cy="120" r="1.5"/>
+        </g>
+
+        <!-- ENGINEER taking notes -->
+        <g class="glow-blue">
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" dur="3.4s" repeatCount="indefinite"/>
+            <path fill="none" stroke="#3f86e6" stroke-width="3" stroke-linecap="round" d="M55 170 L50 182 M55 170 L60 182"/>
+            <path fill="url(#vestGrad)" stroke="#b9791f" stroke-width="0.8" d="M50.5 159 q4.5 -3 9 0 l-1 11 h-7 z"/>
+            <line x1="55" y1="159" x2="54.5" y2="170" stroke="#f6d24e" stroke-width="0.9"/>
+            <path fill="none" stroke="#3f86e6" stroke-width="2.4" stroke-linecap="round" d="M53 161 L62 166"/>
+            <circle cx="55" cy="153.5" r="4.8" fill="#efc7a0" stroke="#c99b6e" stroke-width="0.8"/>
+            <path fill="url(#hatGrad)" stroke="#b9791f" stroke-width="0.9" d="M49.5 150.5 Q55 143 60.5 150.5 Z"/>
+            <path fill="url(#hatGrad)" stroke="#b9791f" stroke-width="0.9" d="M46.5 150.5 H63.5 v1.2 a1 1 0 0 1 -1 1 H47.5 a1 1 0 0 1 -1 -1 Z"/>
+            <rect x="62" y="158" width="12" height="15" rx="1.4" fill="#eef2f8" stroke="#8ea4bd" stroke-width="0.9"/>
+            <rect x="66" y="156.6" width="4" height="2.6" rx="1" fill="#8ea4bd"/>
+            <line x1="64" y1="163" x2="72" y2="163" stroke="#a9bacd" stroke-width="0.9"/>
+            <line x1="64" y1="166" x2="72" y2="166" stroke="#a9bacd" stroke-width="0.9"/>
+            <line x1="64" y1="169" x2="70" y2="169" stroke="#a9bacd" stroke-width="0.9"/>
+            <path fill="none" stroke="#3ecf8e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M64 169 l2 2 l4.4 -5" opacity="0">
+              <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.55;0.6;0.72;0.82;1" dur="4.5s" repeatCount="indefinite"/>
+            </path>
+            <g>
+              <animateTransform attributeName="transform" type="rotate" values="-10 56 161;7 56 161;-10 56 161" dur="0.6s" repeatCount="indefinite"/>
+              <line x1="56" y1="161" x2="65" y2="167" stroke="#3f86e6" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="65" y1="167" x2="68" y2="169" stroke="#f6c651" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- floating dust motes -->
+        <g fill="rgba(205,220,245,0.5)">
+          <circle cx="80" cy="135" r="1"><animate attributeName="cy" values="135;122;135" dur="6.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.1;0.55;0.1" dur="6.5s" repeatCount="indefinite"/></circle>
+          <circle cx="300" cy="150" r="1.1"><animate attributeName="cy" values="150;138;150" dur="7.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.1;0.5;0.1" dur="7.5s" repeatCount="indefinite"/></circle>
+          <circle cx="150" cy="114" r="0.9"><animate attributeName="cy" values="114;106;114" dur="8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.08;0.4;0.08" dur="8s" repeatCount="indefinite"/></circle>
+        </g>
+
+      </svg>
+    </div>
+    <h1 class="hero-title" data-reveal><span class="gradient-sweep">Proposta Comercial</span></h1>
+    <p class="hero-sub" data-reveal>Backend para Sistema de Gestão e Gerenciamento de Obras</p>
+  </div>
+
+  <div class="scroll-cue">
+    <span class="mouse"></span>
+    Role
+  </div>
+
+  <div class="hero-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,64 C240,120 480,16 720,48 C960,80 1200,128 1440,72 L1440,120 L0,120 Z" fill="#060a14"/>
+    </svg>
+  </div>
+</header>
+
+<!-- ============================================================
+     2 · CONTEXT
+     ============================================================ -->
+<section class="section" id="context">
+  <div class="orb orb-blue" style="width:460px;height:460px;top:-140px;right:-160px;opacity:.28"></div>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-reveal>Contexto do projeto</span>
+      <h2 class="section-title gradient-text" data-reveal>Um sistema que funciona por fora, com uma base sólida por dentro.</h2>
+    </div>
+    <div class="context-copy">
+      <p data-reveal>O sistema de gestão e gerenciamento de obras já está construído, com a interface, as telas e os fluxos prontos e funcionando. Hoje, porém, todas as informações são salvas apenas localmente, sem um banco de dados por trás.</p>
+      <p data-reveal>A missão desta etapa é transformar esse sistema em uma <strong>aplicação completa e definitiva</strong>: conectar cada parte da interface a um banco de dados robusto, garantindo que todas as informações, das mínimas às máximas, fiquem <strong>perfeitamente</strong> armazenadas, seguras e acessíveis de qualquer lugar.</p>
+      <p data-reveal>Em resumo: pegamos um sistema que “funciona por fora” e damos a ele uma estrutura sólida e profissional por dentro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     3 · SCOPE / MODULES
+     ============================================================ -->
+<section class="section" id="scope">
+  <div class="orb orb-blue" style="width:480px;height:480px;top:10%;right:-180px;opacity:.3"></div>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-reveal>Escopo do projeto</span>
+      <h2 class="section-title gradient-text" data-reveal>Tudo que será construído no backend do seu sistema.</h2>
+      <p class="section-sub" data-reveal>Cada item é uma etapa real do desenvolvimento, mapeada a partir do que o sistema precisa para funcionar de forma <strong style="color:var(--text-secondary);font-weight:500">completa e segura</strong>.</p>
+    </div>
+
+    <div class="modules-grid" id="modules-grid"><!-- injected by JS --></div>
+
+    <div class="tech-divider" data-reveal>
+      <span class="tech-label">Arquitetura &amp; Camadas Técnicas</span>
+      <span class="pill-tag">Supabase</span>
+      <span class="pill-tag">PostgreSQL</span>
+      <span class="pill-tag">Autenticação JWT</span>
+      <span class="pill-tag">Row Level Security</span>
+      <span class="pill-tag">Supabase Storage</span>
+      <span class="pill-tag">Integração via MCP</span>
+      <span class="pill-tag">APIs REST</span>
+      <span class="pill-tag">Deploy em Nuvem</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4 · WHAT'S INCLUDED
+     ============================================================ -->
+<section class="section" id="included">
+  <div class="orb orb-deep" style="width:500px;height:500px;bottom:-160px;left:-160px;opacity:.35"></div>
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow" data-reveal>Entregáveis</span>
+      <h2 class="section-title gradient-text" data-reveal>O que está incluso no serviço.</h2>
+    </div>
+
+    <div class="included-list">
+      <div class="included-item" data-reveal>
+        <div class="included-icon">
+          <svg viewBox="0 0 24 24" class="draw"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3v10c0 1.7-3.6 3-8 3s-8-1.3-8-3z"/><path d="M4 7c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        </div>
+        <div>
+          <h3>Backend completo e funcional</h3>
+          <p>Todas as informações do sistema salvas, conectadas e seguras, do zero à produção.</p>
+        </div>
+      </div>
+
+      <div class="included-item" data-reveal>
+        <div class="included-icon">
+          <svg viewBox="0 0 24 24" class="draw"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="9" y1="9" x2="9" y2="20"/></svg>
+        </div>
+        <div>
+          <h3>Banco de dados estruturado</h3>
+          <p>Uma base organizada, escalável e pronta para crescer junto com a sua operação.</p>
+        </div>
+      </div>
+
+      <div class="included-item" data-reveal>
+        <div class="included-icon">
+          <svg viewBox="0 0 24 24" class="draw"><path d="M6 16a4 4 0 0 1-.8-7.9 5 5 0 0 1 9.7-1.4A4 4 0 0 1 18 16"/><path d="M12 12v8"/><path d="M9 15l3-3 3 3"/></svg>
+        </div>
+        <div>
+          <h3>Migração dos dados existentes</h3>
+          <p>Tudo que já existe hoje transferido para a nuvem, sem perdas.</p>
+        </div>
+      </div>
+
+      <div class="included-item" data-reveal>
+        <div class="included-icon">
+          <svg viewBox="0 0 24 24" class="draw"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <h3>Ambiente de testes e produção</h3>
+          <p>Você valida, aprova, e só então o sistema entra em funcionamento definitivo.</p>
+        </div>
+      </div>
+
+      <div class="included-item" data-reveal>
+        <div class="included-icon">
+          <svg viewBox="0 0 24 24" class="draw"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <div>
+          <h3>Suporte durante o desenvolvimento</h3>
+          <p>Canal direto para alinhar e validar cada entrega ao longo do processo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     5 · DATABASE & SECURITY
+     ============================================================ -->
+<section class="section" id="security">
+  <div class="orb orb-green" style="width:520px;height:520px;top:-140px;left:50%;transform:translateX(-50%);opacity:.28"></div>
+  <div class="container">
+    <div class="security-grid">
+      <!-- LEFT: emblem -->
+      <div class="supabase-stage" data-reveal>
+        <!-- bolts -->
+        <span class="bolt bolt-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h6l-1 8 10-12h-6l1-8z"/></svg></span>
+        <span class="bolt bolt-2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h6l-1 8 10-12h-6l1-8z"/></svg></span>
+        <span class="bolt bolt-3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h6l-1 8 10-12h-6l1-8z"/></svg></span>
+        <span class="bolt bolt-4"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h6l-1 8 10-12h-6l1-8z"/></svg></span>
+        <span class="bolt bolt-5"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h6l-1 8 10-12h-6l1-8z"/></svg></span>
+
+        <!-- orbiting rings -->
+        <div class="orbit-ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="118"/></svg></div>
+        <div class="orbit-ring ring2"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="100"/></svg></div>
+
+        <!-- supabase logo -->
+        <div class="supabase-logo">
+          <svg viewBox="0 0 109 113" xmlns="http://www.w3.org/2000/svg">
+            <path d="M63.7 110.3c-2.8 3.5-8.5 1.6-8.6-2.9L53.7 41h44.3c8 0 12.5 9.3 7.5 15.6l-41.8 53.7z" fill="#3ecf8e"/>
+            <path d="M63.7 110.3c-2.8 3.5-8.5 1.6-8.6-2.9L53.7 41h44.3c8 0 12.5 9.3 7.5 15.6l-41.8 53.7z" fill="url(#sg1)" fill-opacity="0.3"/>
+            <path d="M45.3 2.4c2.8-3.5 8.5-1.6 8.6 2.9L54.6 72H10.9c-8 0-12.5-9.3-7.5-15.6L45.3 2.4z" fill="#3ecf8e"/>
+            <defs>
+              <linearGradient id="sg1" x1="54" y1="34" x2="84" y2="71" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#249361"/><stop offset="1" stop-color="#3ecf8e"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <!-- RIGHT: title + copy -->
+      <div class="security-copy">
+        <span class="eyebrow" data-reveal style="color:var(--accent-green)">Banco de dados &amp; Segurança</span>
+        <h2 class="section-title gradient-text" data-reveal>Nossa prioridade será a segurança dos seus dados.</h2>
+        <p data-reveal>Toda a infraestrutura será montada sobre o <strong>Supabase</strong>, uma das bases de dados mais seguras e confiáveis do mundo. Dados financeiros, contratos e informações de obras serão tratados como <strong>informação crítica</strong>.</p>
+        <div class="sec-pills" data-reveal>
+          <span class="pill-tag pill-green">🔒 Criptografia de dados sensíveis</span>
+          <span class="pill-tag pill-green">🛡️ Row Level Security</span>
+          <span class="pill-tag pill-green">👤 Acesso controlado por permissões</span>
+          <span class="pill-tag pill-green">☁️ Backups automáticos na nuvem</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     6 · WHO BUILDS
+     ============================================================ -->
+<section class="section" id="dev">
+  <div class="orb orb-blue" style="width:460px;height:460px;top:0;right:-160px;opacity:.28"></div>
+  <div class="container">
+    <div class="dev-grid">
+      <div class="dev-text">
+        <span class="eyebrow" data-reveal>Desenvolvedor responsável</span>
+        <h2 class="dev-name gradient-text" data-reveal>Daniel Ayres</h2>
+        <p data-reveal>Desenvolvedor e gestor de soluções digitais. Todos os projetos que assumo vão para produção, sem exceção.</p>
+        <p data-reveal style="color:var(--text-primary);font-weight:500">Em pleno funcionamento:</p>
+
+        <ul class="dev-projects">
+          <li data-reveal><span class="star">✦</span><span>SaaS financeiro familiar com IA integrada.</span></li>
+          <li data-reveal><span class="star">✦</span><span>App de tarefas e metas com Google Agenda e IA.</span></li>
+          <li data-reveal><span class="star">✦</span><span>Software médico com agendamento por IA.</span></li>
+        </ul>
+        <p class="dev-more" data-reveal>E muito mais...</p>
+      </div>
+
+      <div class="stack-panel glass-card" data-reveal>
+        <span class="stack-eyebrow">Stack de trabalho</span>
+        <div class="stack-grid">
+          <div class="stack-tile">
+            <span class="stack-badge"><svg viewBox="0 0 24 24" fill="#3ECF8E"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg></span>
+            <span class="stack-name">Supabase</span>
+          </div>
+          <div class="stack-tile">
+            <span class="stack-badge"><svg viewBox="0 0 24 24" fill="#4169E1"><path d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></svg></span>
+            <span class="stack-name">PostgreSQL</span>
+          </div>
+          <div class="stack-tile">
+            <span class="stack-badge"><svg viewBox="0 0 24 24" fill="#D97757"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></span>
+            <span class="stack-name">Claude</span>
+          </div>
+          <div class="stack-tile">
+            <span class="stack-badge"><svg viewBox="0 0 24 24" fill="#635BFF"><path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z"/></svg></span>
+            <span class="stack-name">Stripe</span>
+          </div>
+          <div class="stack-tile wide">
+            <span class="stack-badge"><svg viewBox="0 0 24 24" fill="#EA4B71"><path d="M21.4737 5.6842c-1.1772 0-2.1663.8051-2.4468 1.8947h-2.8955c-1.235 0-2.289.893-2.492 2.111l-.1038.623a1.263 1.263 0 0 1-1.246 1.0555H11.289c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947s-2.1663.8051-2.4467 1.8947H4.973c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947C1.1311 9.4737 0 10.6047 0 12s1.131 2.5263 2.5263 2.5263c1.1772 0 2.1663-.8051 2.4468-1.8947h1.4223c.2804 1.0896 1.2696 1.8947 2.4467 1.8947 1.1772 0 2.1663-.8051 2.4468-1.8947h1.0008a1.263 1.263 0 0 1 1.2459 1.0555l.1038.623c.203 1.218 1.257 2.111 2.492 2.111h.3692c.2804 1.0895 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263c-1.1772 0-2.1664.805-2.4468 1.8947h-.3692a1.263 1.263 0 0 1-1.246-1.0555l-.1037-.623A2.52 2.52 0 0 0 13.9607 12a2.52 2.52 0 0 0 .821-1.4794l.1038-.623a1.263 1.263 0 0 1 1.2459-1.0555h2.8955c.2805 1.0896 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263m0 1.2632a1.263 1.263 0 0 1 1.2631 1.2631 1.263 1.263 0 0 1-1.2631 1.2632 1.263 1.263 0 0 1-1.2632-1.2632 1.263 1.263 0 0 1 1.2632-1.2631M2.5263 10.7368A1.263 1.263 0 0 1 3.7895 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 1.2632 12a1.263 1.263 0 0 1 1.2631-1.2632m6.3158 0A1.263 1.263 0 0 1 10.1053 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 7.579 12a1.263 1.263 0 0 1 1.2632-1.2632m10.1053 3.7895a1.263 1.263 0 0 1 1.2631 1.2632 1.263 1.263 0 0 1-1.2631 1.2631 1.263 1.263 0 0 1-1.2632-1.2631 1.263 1.263 0 0 1 1.2632-1.2632"/></svg></span>
+            <span class="stack-name">n8n</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     7 · INVESTMENT
+     ============================================================ -->
+<section class="section" id="invest">
+  <div class="orb orb-blue" style="width:480px;height:480px;top:-140px;left:-160px;opacity:.3"></div>
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow" data-reveal>Valores &amp; Prazo</span>
+      <h2 class="section-title gradient-text" data-reveal>Investimento.</h2>
+    </div>
+
+    <div class="invest-grid">
+      <div class="invest-card glass-card" data-reveal>
+        <span class="eyebrow">Implementação</span>
+        <div class="invest-val gradient-text">R$ 4.000</div>
+        <p>Desenvolvimento completo de todo o backend e banco de dados da aplicação, da estrutura à produção.</p>
+      </div>
+      <div class="invest-card glass-card" data-reveal>
+        <span class="eyebrow">Prazo de desenvolvimento</span>
+        <div class="invest-val gradient-text">30 a 40</div>
+        <span class="invest-unit">dias úteis</span>
+        <p>Da conexão do banco de dados à entrega do sistema completo, validado e em produção.</p>
+      </div>
+    </div>
+
+    <div class="delivery-pill" data-reveal>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Você <strong>valida e aprova</strong> cada etapa antes do sistema entrar em produção.</span>
+    </div>
+
+    <div class="tools-block" data-reveal>
+      <div class="tools-head">
+        <span class="eyebrow">A stack que sustenta o seu sistema</span>
+        <h3 class="tools-title gradient-text">Ferramentas que serão utilizadas</h3>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card glass-card" data-reveal>
+          <div class="tool-logo">
+            <svg viewBox="0 0 24 24"><path fill="#3ecf8e" d="M13.5 1.5L4 13.2c-.5.6-.1 1.5.7 1.5h6.3v7.8c0 .9 1.2 1.3 1.8.6L20.5 11c.5-.6.1-1.5-.7-1.5h-6.3V2.1c0-.9-1.2-1.3-1.8-.6z"/></svg>
+          </div>
+          <div class="tool-body">
+            <div class="tool-row"><span class="tool-name">Supabase</span><span class="tool-badge badge-free">Gratuito até certo ponto</span></div>
+            <p class="tool-desc">Banco de dados principal da aplicação. Armazena e organiza todas as informações do sistema (obras, orçamentos, usuários e documentos) com segurança e escalabilidade. O plano gratuito atende bem o início e, conforme o volume cresce, é possível migrar para um plano pago.</p>
+          </div>
+        </div>
+
+        <div class="tool-card glass-card" data-reveal>
+          <div class="tool-logo">
+            <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.63 8.2 11.19.6.11.82-.25.82-.56 0-.27-.01-1.16-.02-2.1-3.34.71-4.04-1.4-4.04-1.4-.55-1.36-1.33-1.73-1.33-1.73-1.09-.72.08-.71.08-.71 1.2.08 1.84 1.21 1.84 1.21 1.07 1.79 2.8 1.27 3.49.97.11-.76.42-1.27.76-1.56-2.67-.29-5.47-1.31-5.47-5.84 0-1.29.47-2.34 1.24-3.17-.12-.29-.54-1.48.12-3.09 0 0 1.01-.32 3.3 1.21.96-.26 1.98-.39 3-.4 1.02.01 2.04.14 3 .4 2.29-1.53 3.3-1.21 3.3-1.21.66 1.61.24 2.8.12 3.09.77.83 1.24 1.88 1.24 3.17 0 4.54-2.81 5.55-5.49 5.83.43.36.81 1.08.81 2.17 0 1.57-.01 2.84-.01 3.22 0 .31.21.68.83.56C20.56 21.91 24 17.5 24 12.29 24 5.78 18.63.5 12 .5z"/></svg>
+          </div>
+          <div class="tool-body">
+            <div class="tool-row"><span class="tool-name">GitHub</span><span class="tool-badge badge-free">Gratuito</span></div>
+            <p class="tool-desc">Repositório do código-fonte do projeto. Oferece controle de versão completo, histórico de todas as alterações e a segurança do código guardado na nuvem.</p>
+          </div>
+        </div>
+
+        <div class="tool-card glass-card" data-reveal>
+          <div class="tool-logo">
+            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.16c-.27 1.43-1.07 2.64-2.28 3.46v2.88h3.69C21.69 18.74 23 15.78 23 12.27z"/><path fill="#34A853" d="M12 23.5c3.08 0 5.66-1.02 7.55-2.76l-3.69-2.88c-1.02.69-2.33 1.1-3.86 1.1-2.97 0-5.48-2.01-6.38-4.71H1.7v2.96C3.58 20.98 7.5 23.5 12 23.5z"/><path fill="#FBBC05" d="M5.62 14.25c-.23-.69-.36-1.43-.36-2.19s.13-1.5.36-2.19V6.91H1.7C.92 8.46.5 10.18.5 12.06s.42 3.6 1.2 5.15l3.92-2.96z"/><path fill="#EA4335" d="M12 5.16c1.67 0 3.18.58 4.36 1.71l3.27-3.27C17.66 1.77 15.08.5 12 .5 7.5.5 3.58 3.02 1.7 6.91l3.92 2.96c.9-2.7 3.41-4.71 6.38-4.71z"/></svg>
+          </div>
+          <div class="tool-body">
+            <div class="tool-row"><span class="tool-name">Google Cloud Console</span><span class="tool-badge badge-free">Gratuito até certo ponto</span></div>
+            <p class="tool-desc">Utilizado para funcionalidades pontuais, como o login com Google e a geração e download de documentos. Gratuito dentro dos limites de uso comuns da aplicação.</p>
+          </div>
+        </div>
+
+        <div class="tool-card glass-card" data-reveal>
+          <div class="tool-logo">
+            <svg viewBox="0 0 76 65"><path fill="#fff" d="M37.6.25l36.95 64H.64L37.6.25z"/></svg>
+          </div>
+          <div class="tool-body">
+            <div class="tool-row"><span class="tool-name">Vercel</span><span class="tool-badge badge-free">Gratuito</span></div>
+            <p class="tool-desc">Plataforma de publicação do sistema. Garante que a aplicação fique no ar com alta disponibilidade, domínio próprio e atualizações automáticas.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     8 · NEXT STEPS
+     ============================================================ -->
+<section class="section" id="steps">
+  <div class="orb orb-deep" style="width:500px;height:500px;bottom:-180px;right:-160px;opacity:.35"></div>
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow" data-reveal>Como começamos</span>
+      <h2 class="section-title gradient-text" data-reveal>Nossos próximos passos após o aceite.</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item" data-reveal>
+        <div class="tl-line"></div>
+        <div class="tl-num">1</div>
+        <div class="tl-body">
+          <h3>Acesso ao projeto</h3>
+          <p>Você me dá acesso ao código atual do sistema.</p>
+        </div>
+      </div>
+      <div class="tl-item" data-reveal>
+        <div class="tl-line"></div>
+        <div class="tl-num">2</div>
+        <div class="tl-body">
+          <h3>Conexão do banco de dados</h3>
+          <p>Configuramos o Supabase, conectamos ao projeto e definimos toda a estrutura de dados.</p>
+        </div>
+      </div>
+      <div class="tl-item" data-reveal>
+        <div class="tl-line"></div>
+        <div class="tl-num">3</div>
+        <div class="tl-body">
+          <h3>Início do desenvolvimento</h3>
+          <p>Começamos a construir e conectar o backend do seu sistema.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     9 · COMMITMENT / CTA
+     ============================================================ -->
+<section class="section" id="commit">
+  <div class="container">
+    <h2 class="section-title gradient-text" data-reveal>Comprometimento total com o seu projeto.</h2>
+
+    <div class="commit-copy">
+      <p data-reveal>Um sistema só é realmente confiável quando os dados por trás dele são sólidos. Meu trabalho aqui é dar a esse sistema uma base à altura do que ele se propõe a fazer: segura, organizada e pronta para escalar.</p>
+      <p data-reveal>Meu comprometimento não é uma cláusula contratual. É a forma como trabalho.</p>
+    </div>
+
+    <button class="btn-primary btn-cta" data-reveal onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
+      Aceitar e iniciar o projeto <span class="arrow">→</span>
+    </button>
+  </div>
+</section>
+
+<footer class="footer">
+  <strong>Daniel Ayres</strong> · Switch Company &nbsp;—&nbsp; Proposta Comercial para Carlos Eduardo · Sistema de Gestão de Obras · 2026
+</footer>
+
+<!-- ============================================================
+     DEPENDENCIES
+     ============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<script>
+/* ============================================================
+   SCOPE CARDS (data + render)
+   ============================================================ */
+const ICONS = {
+  model:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3z"/><path d="M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  tables:'<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="9" y1="4" x2="9" y2="20"/>',
+  relations:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.6"/><path d="M6.9 7.6l3.4 8.2M17.1 7.6l-3.4 8.2"/>',
+  migrate:'<path d="M6 16a4 4 0 0 1-.8-7.9 5 5 0 0 1 9.7-1.4A4 4 0 0 1 18 16"/><path d="M12 12v8"/><path d="M9 15l3-3 3 3"/>',
+  auth:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2"/>',
+  perms:'<circle cx="9" cy="8" r="3.4"/><path d="M2.6 20c0-3.4 2.9-5.4 6.4-5.4s6.4 2 6.4 5.4"/><path d="M16.6 8.4a3 3 0 0 0 0-4.8"/><path d="M18.4 20c0-2.4-1-4-2.4-5"/>',
+  rls:'<path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M8.6 12l2.4 2.5 4.4-5"/>',
+  crypto:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>',
+  secrets:'<circle cx="7.5" cy="15.5" r="4.3"/><path d="M10.5 12.5L20 3"/><path d="M16.5 6.5l2.6 2.6M14.5 8.5l2 2"/>',
+  connect:'<path d="M9.5 17H7a5 5 0 0 1 0-10h2.5"/><path d="M14.5 7H17a5 5 0 0 1 0 10h-2.5"/><line x1="8" y1="12" x2="16" y2="12"/>',
+  api:'<polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/><line x1="13" y1="4" x2="11" y2="20"/>',
+  storage:'<path d="M4 7a2 2 0 0 1 2-2h3.5l2 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="16" x2="13" y2="16"/>',
+  optimize:'<path d="M21 12a9 9 0 1 0-9 9"/><path d="M12 12l4.5-3.2"/><circle cx="12" cy="12" r="1.2"/><path d="M17 15l4 4M21 15l-4 4"/>',
+  automation:'<path d="M13 2L3 14h6l-1 8 10-12h-6l1-8z"/>'
+};
+
+const SCOPE = [
+  {emoji:'🗄️', cat:'Estrutura & Banco de Dados', items:[
+    {i:'model',    t:'Modelagem do banco de dados', d:'Desenho completo da estrutura que sustenta o sistema: cada tabela, campo e tipo de informação. A “planta baixa” dos dados.'},
+    {i:'tables',   t:'Criação das tabelas no Supabase', d:'Construção de todas as tabelas necessárias — obras, etapas, orçamentos, materiais, equipes, fornecedores e documentos — direto no Supabase.'},
+    {i:'relations',t:'Relacionamentos e integridade', d:'Ligação inteligente entre as tabelas, com regras que impedem dados quebrados, duplicados ou perdidos.'},
+    {i:'migrate',  t:'Migração dos dados locais', d:'Transferência segura de tudo que hoje fica salvo apenas no dispositivo para o banco na nuvem, sem perder nada.'}
+  ]},
+  {emoji:'🔒', cat:'Segurança & Acesso', items:[
+    {i:'auth',   t:'Autenticação de usuários', d:'Login e cadastro seguros, com recuperação de senha e sessão protegida. Cada usuário acessa com suas próprias credenciais.'},
+    {i:'perms',  t:'Controle de permissões e papéis', d:'Define quem pode ver e fazer o quê — administrador, gestor, colaborador. Cada perfil enxerga apenas o que lhe é permitido.'},
+    {i:'rls',    t:'Row Level Security (RLS)', d:'Camada de proteção no próprio banco que garante que um usuário jamais acesse os dados de outro. Segurança na raiz.'},
+    {i:'crypto', t:'Criptografia de dados sensíveis', d:'Informações críticas — financeiras, contratos, dados pessoais — armazenadas criptografadas e ilegíveis a acessos não autorizados.'},
+    {i:'secrets',t:'Gestão de segredos e variáveis', d:'Chaves de acesso, senhas de integração e configurações sensíveis guardadas em cofres seguros, nunca expostas no código.'}
+  ]},
+  {emoji:'⚙️', cat:'Integração, Performance & Confiabilidade', items:[
+    {i:'connect',   t:'Conexão entre sistema e banco', d:'Cada tela, botão e formulário já existentes vinculados ao banco, para que tudo seja salvo e carregado perfeitamente.'},
+    {i:'api',       t:'APIs e operações de dados', d:'Rotas para criar, ler, atualizar e excluir informações, com validação em cada etapa contra dados errados ou incompletos.'},
+    {i:'storage',   t:'Armazenamento de arquivos', d:'Estrutura para upload e guarda de fotos de obra, plantas, contratos e documentos — organizados, seguros e acessíveis.'},
+    {i:'optimize',  t:'Otimização e indexação', d:'Ajustes para que buscas e carregamentos sigam rápidos mesmo com o sistema cheio de dados. Quanto mais cresce, mais importa.'},
+    {i:'automation',t:'Automações no banco', d:'Ações automáticas — registrar datas, atualizar totais, manter consistência — executadas pelo próprio sistema, sem intervenção manual.'}
+  ]}
+];
+
+const grid = document.getElementById('modules-grid');
+let __n = 0;
+grid.innerHTML = SCOPE.map(group=>{
+  const header = `
+    <div class="scope-category" data-reveal>
+      <span class="cat-emoji">${group.emoji}</span>
+      <h3>${group.cat}</h3>
+      <span class="cat-line"></span>
+    </div>`;
+  const cards = group.items.map(m=>{
+    __n++;
+    return `
+      <article class="glass-card module-card" data-reveal>
+        <div class="module-icon">
+          <svg viewBox="0 0 24 24" class="draw">${ICONS[m.i]}</svg>
+        </div>
+        <span class="module-num">${String(__n).padStart(2,'0')}</span>
+        <h3>${m.t}</h3>
+        <p>${m.d}</p>
+      </article>`;
+  }).join('');
+  return header + cards;
+}).join('');
+
+/* ============================================================
+   HERO PARTICLES CANVAS
+   ============================================================ */
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let w,h,particles=[],raf;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth * devicePixelRatio;
+    h = canvas.height = canvas.offsetHeight * devicePixelRatio;
+  }
+  function init(){
+    resize();
+    const count = Math.min(130, Math.floor((w*h)/(devicePixelRatio*18000)));
+    particles = Array.from({length:count},()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      r:(Math.random()*1.4+0.4)*devicePixelRatio,
+      vx:(Math.random()-.5)*0.07*devicePixelRatio,
+      vy:(Math.random()-.5)*0.07*devicePixelRatio,
+      o:Math.random()*0.22+0.06
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;
+      if(p.y<0||p.y>h)p.vy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${p.o})`;
+      ctx.fill();
+    }
+    // subtle connecting lines
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const a=particles[i],b=particles[j];
+        const dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);
+        const max=120*devicePixelRatio;
+        if(dist<max){
+          ctx.beginPath();
+          ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+          ctx.strokeStyle=`rgba(74,158,255,${0.06*(1-dist/max)})`;
+          ctx.lineWidth=devicePixelRatio*0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  init();
+  if(!reduce) draw();
+  else { draw(); cancelAnimationFrame(raf); } // single frame
+  let to;
+  window.addEventListener('resize',()=>{clearTimeout(to);to=setTimeout(init,200)});
+})();
+
+/* ============================================================
+   GSAP SCROLL REVEALS
+   ============================================================ */
+window.addEventListener('load',()=>{
+  if(window.gsap && window.ScrollTrigger){
+    document.body.classList.remove('no-gsap');
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.utils.toArray('[data-reveal]').forEach(el=>{
+      gsap.fromTo(el,
+        {opacity:0,y:40},
+        {opacity:1,y:0,duration:1,ease:'power3.out',
+         scrollTrigger:{trigger:el,start:'top 88%',toggleActions:'play none none none'}}
+      );
+    });
+
+    // stagger scope cards relative to their grid
+    ScrollTrigger.batch('#modules-grid [data-reveal]',{
+      start:'top 90%',
+      onEnter:batch=>gsap.fromTo(batch,{opacity:0,y:40},{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.08,overwrite:true})
+    });
+  } else {
+    document.body.classList.add('no-gsap');
+  }
+});
+</script>
+</body>
+</html>
